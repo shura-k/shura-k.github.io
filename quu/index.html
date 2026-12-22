@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Quu</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.open { display: block; text-align: center; padding: 14px; border-radius: 999px; background: #0d8575; color: #fff; font-weight: 600; text-decoration: none; margin: 24px 0; }
+ol { padding: 0; list-style: none; }
+ol li { padding: 12px 0; border-bottom: 1px solid #8884; }
+.row { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+.time { color: #888; font-weight: 400; white-space: nowrap; }
+.text { white-space: pre-line; margin: 4px 0 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="name">Quu</h1>
+<div id="content"><p id="message"></p></div>
+<footer>© 2026 shura-k</footer>
+</main>
+<script>
+// Everything is in the part of the link after "#", which is never sent to a server.
+const ja = (navigator.language || "").startsWith("ja");
+const words = ja
+  ? { open: "クーで開く", steps: "手順", ingredients: "材料", memo: "メモ", source: "元のページ", cue: "合図まで", bad: "このリンクは読み取れませんでした。", none: "手順を声で案内するタイマーです。", h: "時間", m: "分", s: "秒" }
+  : { open: "Open in Quu", steps: "Steps", ingredients: "Ingredients", memo: "Notes", source: "Original page", cue: "Until done", bad: "This link could not be read.", none: "A timer that talks you through each step.", h: " h ", m: " min ", s: " s" };
+document.documentElement.lang = ja ? "ja" : "en";
+
+const make = (tag, text, name) => { const e = document.createElement(tag); if (text) e.textContent = text; if (name) e.className = name; return e; };
+const time = t => [[Math.floor(t / 3600), words.h], [Math.floor(t / 60) % 60, words.m], [t % 60, words.s]].filter(p => p[0]).map(p => p[0] + p[1]).join("").trim();
+
+async function unpack(text) {
+  const bytes = Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+}
+
+async function show() {
+  const content = document.getElementById("content"), text = location.hash.slice(1);
+  content.replaceChildren();
+  if (!text) { content.append(make("p", words.none)); return; }
+  try {
+    const r = await unpack(text);
+    document.getElementById("name").textContent = document.title = String(r.n);
+    const open = make("a", words.open, "open");
+    open.href = "quu://open#" + text;
+    const list = make("ol");
+    for (const s of r.s) {
+      const item = make("li"), row = make("div", "", "row");
+      row.append(make("span", String(s.n)), make("span", s.c || !s.t ? words.cue : time(Number(s.t)), "time"));
+      item.append(row);
+      if (s.d) item.append(make("p", String(s.d), "text"));
+      list.append(item);
+    }
+    content.append(open);
+    if (r.i) content.append(make("h2", words.ingredients), make("p", String(r.i), "text"));
+    content.append(make("h2", words.steps), list);
+    if (r.m) content.append(make("h2", words.memo), make("p", String(r.m), "text"));
+    if (/^https?:\/\//i.test(r.u || "")) {
+      const p = make("p"), a = make("a", new URL(r.u).host);
+      a.href = r.u; a.rel = "noopener noreferrer"; p.append(a);
+      content.append(make("h2", words.source), p);
+    }
+  } catch { content.replaceChildren(make("p", words.bad)); }
+}
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
