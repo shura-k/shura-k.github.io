@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --bg: #fbfaf8; --fg: #1d1b19; --muted: #6b655f; --accent: #e8642c; --line: #e6e1dc; }
-@media (prefers-color-scheme: dark) { :root { --bg: #141312; --fg: #f2efec; --muted: #a39d97; --line: #2c2a28; } }
+:root { color-scheme: light dark; --bg: #e9ebee; --fg: #16181b; --muted: #555a61; --accent: #1d5bbf; --line: #d0d4d9; }
+@media (prefers-color-scheme: dark) { :root { --bg: #2b2e33; --fg: #f1f2f4; --muted: #adb2b9; --accent: #8ab8ff; --line: #43474e; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", sans-serif; }
 main { max-width: 680px; margin: 0 auto; padding: 48px 16px 64px; }
